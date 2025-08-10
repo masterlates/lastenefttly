@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعبئة طلب الماجستير</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .required-star { color: red; margin-right: 5px; font-weight: bold; }
+        .photo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        #delete-photo-btn, .delete-file-btn { background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.9em; }
+        #crop-btn { padding: 8px 12px; font-size: 0.9em; }
+        .file-link-display a { text-decoration: none; margin-left: 10px; }
+        .file-link-display { margin-top: 10px; }
+        .detail-item { padding: 10px; background: #f9f9f9; border-radius: 4px; }
+    </style>
+    
+    <script>
+        UPLOADCARE_PUBLIC_KEY = '1beac87e161a5e82d6f3';
+        UPLOADCARE_LOCALE = 'ar';
+    </script>
+    <script src="https://ucarecdn.com/libs/widget/3.x/uploadcare.full.min.js" charset="utf-8" defer></script>
+</head>
+<body>
+    <div class="app-container" id="app-page-container" style="display:none;">
+        <header>
+            <h1>لوحة تحكم الطالب</h1>
+            <h2 id="user-email-header"></h2>
+            <button type="button" id="logout-btn" class="logout-button"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+        </header>
+        <main>
+            <div id="dashboard" class="dashboard">
+                <div id="dashboard-info"></div>
+                <div class="dashboard-actions">
+                    <button id="edit-btn" class="edit-button"><i class="fas fa-edit"></i> تعديل الطلب</button>
+                    <button id="download-pdf-btn" class="print-button" style="display:none;"><i class="fas fa-file-pdf"></i> تحميل الوصل كـ PDF</button>
+                </div>
+            </div>
+            <form id="application-form" class="application-form" style="display:none;">
+                <fieldset>
+                    <legend><i class="fas fa-user icon"></i> معلومات الطالب الشخصية</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="nom-ar"><span class="required-star">*</span>اللقب بالعربية</label><input type="text" id="nom-ar" required></div>
+                        <div class="form-group"><label for="prenom-ar"><span class="required-star">*</span>الاسم بالعربية</label><input type="text" id="prenom-ar" required></div>
+                        <div class="form-group"><label for="nom-fr"><span class="required-star">*</span>اللقب بالفرنسية</label><input type="text" id="nom-fr" required></div>
+                        <div class="form-group"><label for="prenom-fr"><span class="required-star">*</span>الاسم بالفرنسية</label><input type="text" id="prenom-fr" required></div>
+                        <div class="form-group"><label for="cin"><span class="required-star">*</span>رقم بطاقة التعريف الوطنية</label><input type="text" id="cin" required></div>
+                        <div class="form-group"><label for="date-naissance"><span class="required-star">*</span>تاريخ الميلاد</label><input type="date" id="date-naissance" required></div>
+                        <div class="form-group"><label for="lieu-naissance"><span class="required-star">*</span>مكان الولادة</label><input type="text" id="lieu-naissance" required></div>
+                        <div class="form-group"><label for="nationalite"><span class="required-star">*</span>الجنسية</label><input type="text" id="nationalite" value="تونسي" required></div>
+                        <div class="form-group"><label for="adresse"><span class="required-star">*</span>العنوان</label><input type="text" id="adresse" required></div>
+                        <div class="form-group"><label for="gouvernorat"><span class="required-star">*</span>الولاية</label><select id="gouvernorat" required></select></div>
+                        <div class="form-group"><label for="ville"><span class="required-star">*</span>المعتمدية / المدينة</label><select id="ville" required></select></div>
+                        <div class="form-group"><label for="code-postal">الرمز البريدي</label><input type="text" id="code-postal"></div>
+                        <div class="form-group"><label for="telephone"><span class="required-star">*</span>رقم الهاتف</label><input type="tel" id="telephone" required></div>
+                        <div class="form-group"><label for="email"><span class="required-star">*</span>البريد الإلكتروني</label><input type="email" id="email" required disabled></div>
+                        <div class="form-group"><label for="sexe"><span class="required-star">*</span>الجنس</label><select id="sexe" required><option value="Féminin">أنثى</option><option value="Masculin">ذكر</option></select></div>
+                        <div class="form-group"><label for="statut"><span class="required-star">*</span>الوضع الحالي</label><select id="statut" required><option value="Étudiant">طالب</option><option value="Chômeur">عاطل عن العمل</option><option value="Salarié">موظف</option><option value="Autre">آخر</option></select></div>
+                        <div class="form-group full-width"><label for="photo-upload"><span class="required-star">*</span>الصورة الشخصية</label><input type="file" id="photo-upload" accept="image/jpeg, image/png"></div>
+                        <div class="form-group photo-controls">
+                            <div><label>معاينة الصورة</label><img id="photo-preview" src="#" alt="معاينة الصورة" style="display:none; max-width: 150px; border: 1px solid #ccc;"/></div>
+                            <div>
+                                <button type="button" id="crop-btn" class="add-button" style="display:none; margin-top: 10px;"><i class="fas fa-crop-alt"></i> قص وتأكيد</button>
+                                <button type="button" id="delete-photo-btn" style="display:none; margin-top: 10px;"><i class="fas fa-trash-alt"></i> حذف الصورة</button>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend><i class="fas fa-graduation-cap icon"></i> معلومات البكالوريا</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="bac-year"><span class="required-star">*</span>سنة البكالوريا</label><input type="number" id="bac-year" required></div>
+                        <div class="form-group"><label for="bac-section"><span class="required-star">*</span>شعبة البكالوريا</label><input type="text" id="bac-section" required></div>
+                        <div class="form-group"><label for="bac-moyenne"><span class="required-star">*</span>معدل البكالوريا</label><input type="number" step="0.01" id="bac-moyenne" required></div>
+                        <div class="form-group"><label for="bac-session"><span class="required-star">*</span>دورة البكالوريا</label><select id="bac-session" required><option value="Principale">Principale</option><option value="Contrôle">Contrôle</option></select></div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend><i class="fas fa-university icon"></i> معلومات التعليم العالي</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="diplome-year"><span class="required-star">*</span>سنة الحصول على الشهادة</label><input type="number" id="diplome-year" required></div>
+                        <div class="form-group"><label for="diplome-etab"><span class="required-star">*</span>المؤسسة</label><select id="diplome-etab" required></select></div>
+                        <div class="form-group"><label for="diplome-nature"><span class="required-star">*</span>نوع الشهادة</label><select id="diplome-nature" required><option value="" disabled selected>-- اختر --</option><option value="Licence">Licence</option><option value="Maîtrise">Maîtrise</option></select></div>
+                        <div class="form-group"><label for="diplome-specialite"><span class="required-star">*</span>التخصص</label><select id="diplome-specialite" required></select></div>
+                    </div>
+                    <div id="study-years-container"></div>
+                </fieldset>
+                <fieldset>
+                    <legend><i class="fas fa-list-ol icon"></i> اختيارات الماجستير</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="choix1"><span class="required-star">*</span>الاختيار الأول</label><select id="choix1" required></select></div>
+                        <div class="form-group"><label for="choix2"><span class="required-star">*</span>الاختيار الثاني</label><select id="choix2" required></select></div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend><i class="fas fa-question-circle icon"></i> أسئلة إضافية</legend>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="membre-club"><span class="required-star">*</span>عضو في نادٍ؟</label><select id="membre-club" required><option value="Non">Non</option><option value="Oui">Oui</option></select></div>
+                        <div class="form-group"><label for="stages-count"><span class="required-star">*</span>عدد التدريبات</label><input type="number" id="stages-count" value="0" required></div>
+                        <div class="form-group"><label for="formations-count"><span class="required-star">*</span>عدد الدورات التكوينية</label><input type="number" id="formations-count" value="0" required></div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend><i class="fas fa-file-upload icon"></i> رفع الملفات</legend>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="diploma-uploadcare"><span class="required-star">*</span> شهادة (PDF, 2MB max)</label>
+                            <input type="hidden" role="uploadcare-uploader" id="diploma-uploadcare" data-crop="disabled" data-clearable="true" data-validators="size limit:2mb" />
+                            <div id="diploma-link-display" class="file-link-display"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="grades-uploadcare"><span class="required-star">*</span> بطاقات الأعداد (PDF, 5MB max)</label>
+                            <input type="hidden" role="uploadcare-uploader" id="grades-uploadcare" data-crop="disabled" data-clearable="true" data-validators="size limit:5mb" />
+                            <div id="grades-link-display" class="file-link-display"></div>
+                        </div>
+                    </div>
+                </fieldset>
+                <button type="submit" id="submit-btn"><i class="fas fa-paper-plane"></i> إرسال / تحديث الطلب</button>
+                <button type="button" id="cancel-edit-btn" class="toggle-form">إلغاء التعديل</button>
+            </form>
+        </main>
+    </div>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <script src="script.js" type="module"></script>
+    <div id="notification-container"></div>
+</body>
+</html>
